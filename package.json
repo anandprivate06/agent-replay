@@ -1,0 +1,73 @@
+{
+  "name": "agent-replay",
+  "version": "0.1.0",
+  "description": "Record and replay AI agent runs (LLM HTTP calls and tool calls) for fast, deterministic, offline tests. Like VCR, for agents.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "author": "Anand Mishra",
+  "keywords": [
+    "llm",
+    "agents",
+    "testing",
+    "vcr",
+    "record",
+    "replay",
+    "cassette",
+    "fetch",
+    "mock",
+    "vitest",
+    "jest"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "agent-replay": "dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./vitest": {
+      "types": "./dist/vitest.d.ts",
+      "import": "./dist/vitest.js"
+    },
+    "./schema/cassette.v1.schema.json": "./schema/cassette.v1.schema.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "schema",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepack": "npm run build"
+  },
+  "peerDependencies": {
+    "vitest": ">=1"
+  },
+  "peerDependenciesMeta": {
+    "vitest": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "@types/node": "^22.19.0",
+    "ajv": "^8.17.1",
+    "eslint": "^9.39.1",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.48.0",
+    "vitest": "^3.2.4"
+  }
+}
