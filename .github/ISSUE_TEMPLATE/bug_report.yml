@@ -1,0 +1,37 @@
+name: Bug report
+description: Something in agent-replay does not work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for the report. Please remove API keys, prompts or outputs you can't share publicly.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you ran, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction
+      description: Ideally a small test plus the cassette JSON (redact anything private).
+      render: ts
+  - type: input
+    id: version
+    attributes:
+      label: agent-replay version
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Node.js version and OS
+      placeholder: "Node 22.11, Ubuntu 24.04"
+  - type: dropdown
+    id: provider
+    attributes:
+      label: Test runner
+      options: [vitest, jest, node:test, CLI only, other]
