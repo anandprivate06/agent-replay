@@ -1,0 +1,86 @@
+{
+  "$schema": "https://raw.githubusercontent.com/anandprivate06/agent-replay/main/schema/cassette.v1.schema.json",
+  "version": 1,
+  "name": "weather-agent",
+  "meta": {
+    "recordedWith": "agent-replay@0.1.0",
+    "recordedAt": "2026-12-01T07:44:27.903Z",
+    "frozenTime": "2026-12-01T07:44:27.903Z",
+    "seed": 1
+  },
+  "interactions": [
+    {
+      "kind": "http",
+      "id": 0,
+      "request": {
+        "method": "POST",
+        "url": "https://llm.example/v1/chat/completions",
+        "headers": {
+          "authorization": "[REDACTED]",
+          "content-type": "application/json"
+        },
+        "body": "{\"model\":\"example-model\",\"messages\":[{\"role\":\"user\",\"content\":\"What's the weather in London?\"}],\"metadata\":{\"request_id\":\"a00087fb-f747-4cb8-adfe-747d23673f27\"}}",
+        "bodyEncoding": "utf8"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{\"id\":\"chatcmpl-9309ed59-ffbf-4972-814d-26240b30e5c2\",\"created\":1796111067,\"model\":\"example-model\",\"usage\":{\"prompt_tokens\":30,\"completion_tokens\":10},\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_1\",\"type\":\"function\",\"function\":{\"name\":\"get_weather\",\"arguments\":\"{\\\"city\\\":\\\"London\\\"}\"}}]}}]}",
+        "bodyEncoding": "utf8"
+      },
+      "timing": {
+        "startedAt": "2026-12-01T07:44:27.903Z",
+        "durationMs": 3
+      }
+    },
+    {
+      "kind": "tool",
+      "id": 1,
+      "name": "get_weather",
+      "args": [
+        {
+          "city": "London"
+        }
+      ],
+      "timing": {
+        "startedAt": "2026-12-01T07:44:27.903Z",
+        "durationMs": 0
+      },
+      "result": {
+        "city": "London",
+        "tempC": 14,
+        "conditions": "light rain"
+      }
+    },
+    {
+      "kind": "http",
+      "id": 2,
+      "request": {
+        "method": "POST",
+        "url": "https://llm.example/v1/chat/completions",
+        "headers": {
+          "authorization": "[REDACTED]",
+          "content-type": "application/json"
+        },
+        "body": "{\"model\":\"example-model\",\"messages\":[{\"role\":\"user\",\"content\":\"What's the weather in London?\"},{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_1\",\"type\":\"function\",\"function\":{\"name\":\"get_weather\",\"arguments\":\"{\\\"city\\\":\\\"London\\\"}\"}}]},{\"role\":\"tool\",\"tool_call_id\":\"call_1\",\"content\":\"{\\\"city\\\":\\\"London\\\",\\\"tempC\\\":14,\\\"conditions\\\":\\\"light rain\\\"}\"}],\"metadata\":{\"request_id\":\"7d1165c4-4930-4a6d-97cc-4b34a88bc231\"}}",
+        "bodyEncoding": "utf8"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{\"id\":\"chatcmpl-79f789fd-4ed0-4a29-875c-8a22e4d3ab36\",\"created\":1796111067,\"model\":\"example-model\",\"usage\":{\"prompt_tokens\":30,\"completion_tokens\":10},\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"London: 14°C, light rain.\"}}]}",
+        "bodyEncoding": "utf8"
+      },
+      "timing": {
+        "startedAt": "2026-12-01T07:44:27.903Z",
+        "durationMs": 0
+      }
+    }
+  ]
+}
