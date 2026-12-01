@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/anandprivate06/agent-replay/main/schema/cassette.v1.schema.json",
+  "title": "agent-replay cassette, format version 1",
+  "description": "Recorded LLM HTTP interactions and tool calls for deterministic replay.",
+  "type": "object",
+  "required": ["version", "name", "meta", "interactions"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "const": 1 },
+    "name": { "type": "string", "minLength": 1 },
+    "meta": {
+      "type": "object",
+      "required": ["recordedWith", "recordedAt"],
+      "additionalProperties": false,
+      "properties": {
+        "recordedWith": { "type": "string", "description": "Library and version that wrote the file." },
+        "recordedAt": { "type": "string", "description": "ISO-8601 time of recording (frozen time when time was frozen)." },
+        "frozenTime": { "type": "string", "description": "Frozen wall-clock start time used while recording." },
+        "seed": { "type": "integer", "description": "Seed for deterministic ids and randomness." }
+      }
+    },
+    "interactions": {
+      "type": "array",
+      "items": {
+        "oneOf": [{ "$ref": "#/$defs/httpInteraction" }, { "$ref": "#/$defs/toolInteraction" }]
+      }
+    }
+  },
+  "$defs": {
+    "encoding": { "enum": ["utf8", "base64"] },
+    "headers": {
+      "type": "object",
+      "additionalProperties": { "type": "string" },
+      "description": "Lower-cased header names. Sensitive headers are redacted before storage."
+    },
+    "timing": {
+      "type": "object",
+      "required": ["startedAt", "durationMs"],
+      "additionalProperties": false,
+      "properties": {
+        "startedAt": { "type": "string" },
+        "durationMs": { "type": "number", "minimum": 0 }
+      }
+    },
+    "error": {
+      "type": "object",
+      "required": ["name", "message"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "message": { "type": "string" },
+        "code": { "type": "string" }
+      }
+    },
+    "httpInteraction": {
+      "type": "object",
+      "required": ["kind", "id", "request", "timing"],
+      "additionalProperties": false,
+      "anyOf": [{ "required": ["response"] }, { "required": ["error"] }],
+      "properties": {
+        "kind": { "const": "http" },
+        "id": { "type": "integer", "minimum": 0 },
+        "request": {
+          "type": "object",
+          "required": ["method", "url", "headers", "body", "bodyEncoding"],
+          "additionalProperties": false,
+          "properties": {
+            "method": { "type": "string" },
+            "url": { "type": "string" },
+            "headers": { "$ref": "#/$defs/headers" },
+            "body": { "type": ["string", "null"] },
+            "bodyEncoding": { "$ref": "#/$defs/encoding" }
+          }
+        },
+        "response": {
+          "type": "object",
+          "required": ["status", "statusText", "headers", "body", "bodyEncoding"],
+          "additionalProperties": false,
+          "properties": {
+            "status": { "type": "integer", "minimum": 100, "maximum": 599 },
+            "statusText": { "type": "string" },
+            "headers": { "$ref": "#/$defs/headers" },
+            "body": { "type": "string", "description": "Full body (streams such as SSE are stored whole)." },
+            "bodyEncoding": { "$ref": "#/$defs/encoding" }
+          }
+        },
+        "error": { "$ref": "#/$defs/error" },
+        "timing": { "$ref": "#/$defs/timing" }
+      }
+    },
+    "toolInteraction": {
+      "type": "object",
+      "required": ["kind", "id", "name", "args", "timing"],
+      "additionalProperties": false,
+      "not": { "required": ["result", "error"] },
+      "properties": {
+        "kind": { "const": "tool" },
+        "id": { "type": "integer", "minimum": 0 },
+        "name": { "type": "string", "minLength": 1 },
+        "args": { "type": "array", "description": "Positional arguments after a JSON round trip." },
+        "result": { "description": "Return value after a JSON round trip; absent for undefined or on error." },
+        "error": { "$ref": "#/$defs/error" },
+        "timing": { "$ref": "#/$defs/timing" }
+      }
+    }
+  }
+}
