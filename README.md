@@ -2,7 +2,7 @@
 
 **Record an AI agent run once, then replay it in tests: same LLM responses, same tool results, no network, no API bill.** Like VCR, but it also records tool calls and can freeze time, ids and randomness so replays are deterministic.
 
-> Package name `agent-replay`: npm name availability is `[to verify before publishing]`. Not yet published.
+> Not yet published to npm; install from GitHub as shown below. The npm package name will be confirmed at the first release.
 
 ## Why
 
@@ -16,10 +16,8 @@ Recordings are plain JSON "cassettes" you commit next to your tests and review i
 ## Install
 
 ```bash
-npm install --save-dev agent-replay   # Node.js >= 20
+npm install --save-dev github:anandprivate06/agent-replay   # Node.js >= 20; builds on install
 ```
-
-Until it is published: clone, `npm ci && npm run build && npm link`.
 
 ## 60-second quickstart
 
